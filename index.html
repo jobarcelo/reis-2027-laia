@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Reis 2027 - Laia</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css" />
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      width: 100%;
+      background-color: #0b0e14;
+      color: #ffffff;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      overflow: hidden;
+    }
+
+    .swiper {
+      width: 100%;
+      height: 100%;
+    }
+
+    .swiper-slide {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 24px;
+      box-sizing: border-box;
+    }
+
+    .gift-card {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      max-width: 900px;
+      max-height: 85vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      border-radius: 20px;
+      overflow: hidden;
+      background-color: #141923;
+      box-shadow: 0 15px 40px rgba(0, 0, 0, 0.7);
+    }
+
+    .gift-card img {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+      opacity: 0;
+      transform: scale(0.95);
+      transition: opacity 0.6s ease, transform 0.6s ease;
+    }
+
+    .gift-card.revealed img {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    .gift-overlay {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      padding: 30px;
+      background: radial-gradient(circle at center, #1e2738 0%, #0f131b 100%);
+      border: 2px solid rgba(245, 197, 66, 0.35);
+      border-radius: 20px;
+      cursor: pointer;
+      transition: opacity 0.5s ease, visibility 0.5s ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .gift-card.revealed .gift-overlay {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .gift-icon {
+      font-size: 4rem;
+      margin-bottom: 16px;
+      animation: bounce 2s infinite;
+    }
+
+    .gift-text {
+      font-size: 1.8rem;
+      font-weight: 600;
+      color: #f5c542;
+      margin: 0 0 10px 0;
+    }
+
+    .gift-subtext {
+      font-size: 1rem;
+      color: rgba(255, 255, 255, 0.65);
+      margin: 0;
+    }
+
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-10px); }
+    }
+
+    .status-msg {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100%;
+      font-size: 1.3rem;
+      color: #a0aec0;
+      text-align: center;
+      padding: 20px;
+    }
+
+    .swiper-button-next, .swiper-button-prev {
+      color: rgba(245, 197, 66, 0.8);
+    }
+    .swiper-pagination-bullet {
+      background: rgba(255, 255, 255, 0.4);
+      width: 12px;
+      height: 12px;
+    }
+    .swiper-pagination-bullet-active {
+      background: #f5c542;
+    }
+  </style>
+</head>
+<body>
+
+  <div id="status" class="status-msg">Preparant les sorpreses...</div>
+
+  <div class="swiper" id="slider-container" style="display: none;">
+    <div class="swiper-wrapper" id="slides-wrapper"></div>
+    <div class="swiper-pagination"></div>
+    <div class="swiper-button-prev"></div>
+    <div class="swiper-button-next"></div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
+  <script>
+    const GITHUB_USER = 'jobarcelo';
+    const GITHUB_REPO = 'reis-2027-laia';
+
+    const LABELS_ORDINALS = ['primer', 'segon', 'tercer', 'quart', 'cinquè'];
+    const VALID_EXTENSIONS = /\.(jpg|jpeg|png|webp|gif)$/i;
+
+    const statusEl = document.getElementById('status');
+    const sliderContainer = document.getElementById('slider-container');
+    const wrapper = document.getElementById('slides-wrapper');
+
+    async function loadGifts() {
+      const apiUrl = `https://api.github.com/repos/${GITHUB_USER}/${GITHUB_REPO}/contents/`;
+
+      try {
+        const response = await fetch(apiUrl);
+        if (!response.ok) {
+          throw new Error('No s\'ha pogut llegir el repositori.');
+        }
+
+        const files = await response.json();
+
+        const images = files
+          .filter(file => file.type === 'file' && VALID_EXTENSIONS.test(file.name))
+          .sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
+
+        if (images.length === 0) {
+          statusEl.textContent = 'Encara no hi ha cap regal carregat. Torna-ho a provar més tard!';
+          return;
+        }
+
+        images.forEach((img, index) => {
+          const ordinal = LABELS_ORDINALS[index] || `${index + 1}è`;
+          const slide = document.createElement('div');
+          slide.className = 'swiper-slide';
+
+          slide.innerHTML = `
+            <div class="gift-card" onclick="this.classList.add('revealed')">
+              <img src="${img.download_url}" alt="Regal ${index + 1}" loading="lazy">
+              <div class="gift-overlay">
+                <div class="gift-icon">🎁</div>
+                <p class="gift-text">Prem aquí i veuràs el ${ordinal} regal</p>
+                <p class="gift-subtext">Toca la pantalla per descobrir-lo</p>
+              </div>
+            </div>
+          `;
+
+          wrapper.appendChild(slide);
+        });
+
+        statusEl.style.display = 'none';
+        sliderContainer.style.display = 'block';
+
+        new Swiper('.swiper', {
+          loop: false,
+          keyboard: { enabled: true },
+          pagination: {
+            el: '.swiper-pagination',
+            clickable: true,
+          },
+          navigation: {
+            nextEl: '.swiper-button-next',
+            prevEl: '.swiper-button-prev',
+          },
+        });
+
+      } catch (err) {
+        console.error(err);
+        statusEl.textContent = 'No s\'han pogut carregar les imatges ara mateix.';
+      }
+    }
+
+    loadGifts();
+  </script>
+</body>
+</html>
