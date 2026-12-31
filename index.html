@@ -17,6 +17,67 @@
       overflow: hidden;
     }
 
+    /* Pantalla de benvinguda */
+    .welcome-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      padding: 32px;
+      background: radial-gradient(circle at center, #1e2738 0%, #0b0e14 100%);
+      transition: opacity 0.6s ease, visibility 0.6s ease;
+    }
+
+    .welcome-screen.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .welcome-icon {
+      font-size: 4.5rem;
+      margin-bottom: 16px;
+      animation: bounce 2.2s infinite;
+    }
+
+    .welcome-title {
+      font-size: 2.2rem;
+      font-weight: 700;
+      color: #f5c542;
+      margin: 0 0 18px 0;
+    }
+
+    .welcome-text {
+      font-size: 1.35rem;
+      line-height: 1.6;
+      max-width: 600px;
+      color: #e2e8f0;
+      margin: 0 0 36px 0;
+    }
+
+    .welcome-btn {
+      background: linear-gradient(135deg, #f5c542 0%, #d49b1a 100%);
+      color: #0b0e14;
+      font-size: 1.25rem;
+      font-weight: 700;
+      border: none;
+      border-radius: 50px;
+      padding: 16px 38px;
+      cursor: pointer;
+      box-shadow: 0 8px 25px rgba(245, 197, 66, 0.35);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .welcome-btn:active {
+      transform: scale(0.96);
+    }
+
+    /* Slider */
     .swiper {
       width: 100%;
       height: 100%;
@@ -132,89 +193,17 @@
 </head>
 <body>
 
+  <!-- Pantalla de benvinguda -->
+  <div id="welcome" class="welcome-screen">
+    <div class="welcome-icon">👑</div>
+    <h1 class="welcome-title">Estimada Laia,</h1>
+    <p class="welcome-text">
+      com que t'has portat molt bé aquest any i has tret molt bones notes, et portem aquests regals!
+    </p>
+    <button class="welcome-btn" onclick="startGifts()">Veure els meus regals</button>
+  </div>
+
   <div id="status" class="status-msg">Preparant les sorpreses...</div>
 
   <div class="swiper" id="slider-container" style="display: none;">
-    <div class="swiper-wrapper" id="slides-wrapper"></div>
-    <div class="swiper-pagination"></div>
-    <div class="swiper-button-prev"></div>
-    <div class="swiper-button-next"></div>
-  </div>
-
-  <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
-  <script>
-    const GITHUB_USER = 'jobarcelo';
-    const GITHUB_REPO = 'reis-2027-laia';
-
-    const LABELS_ORDINALS = ['primer', 'segon', 'tercer', 'quart', 'cinquè'];
-    const VALID_EXTENSIONS = /\.(jpg|jpeg|png|webp|gif)$/i;
-
-    const statusEl = document.getElementById('status');
-    const sliderContainer = document.getElementById('slider-container');
-    const wrapper = document.getElementById('slides-wrapper');
-
-    async function loadGifts() {
-      const apiUrl = `https://api.github.com/repos/${GITHUB_USER}/${GITHUB_REPO}/contents/`;
-
-      try {
-        const response = await fetch(apiUrl);
-        if (!response.ok) {
-          throw new Error('No s\'ha pogut llegir el repositori.');
-        }
-
-        const files = await response.json();
-
-        const images = files
-          .filter(file => file.type === 'file' && VALID_EXTENSIONS.test(file.name))
-          .sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
-
-        if (images.length === 0) {
-          statusEl.textContent = 'Encara no hi ha cap regal carregat. Torna-ho a provar més tard!';
-          return;
-        }
-
-        images.forEach((img, index) => {
-          const ordinal = LABELS_ORDINALS[index] || `${index + 1}è`;
-          const slide = document.createElement('div');
-          slide.className = 'swiper-slide';
-
-          slide.innerHTML = `
-            <div class="gift-card" onclick="this.classList.add('revealed')">
-              <img src="${img.download_url}" alt="Regal ${index + 1}" loading="lazy">
-              <div class="gift-overlay">
-                <div class="gift-icon">🎁</div>
-                <p class="gift-text">Prem aquí i veuràs el ${ordinal} regal</p>
-                <p class="gift-subtext">Toca la pantalla per descobrir-lo</p>
-              </div>
-            </div>
-          `;
-
-          wrapper.appendChild(slide);
-        });
-
-        statusEl.style.display = 'none';
-        sliderContainer.style.display = 'block';
-
-        new Swiper('.swiper', {
-          loop: false,
-          keyboard: { enabled: true },
-          pagination: {
-            el: '.swiper-pagination',
-            clickable: true,
-          },
-          navigation: {
-            nextEl: '.swiper-button-next',
-            prevEl: '.swiper-button-prev',
-          },
-        });
-
-      } catch (err) {
-        console.error(err);
-        statusEl.textContent = 'No s\'han pogut carregar les imatges ara mateix.';
-      }
-    }
-
-    loadGifts();
-  </script>
-</body>
-</html>
+    <div class="swiper-wrapper" id="slides
